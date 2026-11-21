@@ -45,28 +45,28 @@ Người dùng
 | Phát hiện đối tượng | Ultralytics YOLO | Phát hiện phương tiện và biển số |
 | Theo dõi đối tượng | ByteTrack, tích hợp qua Ultralytics | Duy trì track ID phương tiện giữa các frame |
 | OCR | fast-plate-ocr | Đọc ký tự trên ảnh crop biển số |
-| Runtime OCR | ONNX Runtime | Chạy model OCR thông qua fast-plate-ocr; project không gọi API ONNX Runtime trực tiếp |
-| Xử lý ảnh/video | OpenCV, NumPy | Đọc camera/video, xử lý frame, crop, vẽ và mã hóa ảnh |
-| Cấu hình | YAML, PyYAML | Cấu hình model và tham số pipeline |
-| Lưu trữ | SQLite, filesystem | Lưu records/jobs và file ảnh/video |
+| Databse | SQLite | Lưu records/jobs và file ảnh/video |
 | Truyền hình ảnh live | MJPEG qua HTTP | Gửi frame camera đến trình duyệt |
 
 ## Cấu trúc thư mục
 
 ```text
 alpr/
-├── alpr/       # Lõi ALPR: detector, pipeline, OCR, tracking, hậu xử lý
-├── app/        # Backend FastAPI, job/live managers, database và frontend static
-├── configs/    # Cấu hình pipeline và tracker
-├── data/       # Dữ liệu đầu vào (ví dụ: data/test/)
-├── outputs/    # Video và kết quả đầu ra
-├── scripts/    # Demo và công cụ dòng lệnh
-├── tests/      # Kiểm thử
-├── requirements.txt
-└── README.md
+├── alpr/                 # Lõi nhận diện: detector, pipeline, OCR, tracking, hậu xử lý
+├── app/                  # Backend FastAPI, quản lý job/live, database và frontend
+├── configs/              # Cấu hình model, pipeline và ByteTrack
+├── data/                 # Dữ liệu đầu vào, gồm data/test/
+├── outputs/              # Kết quả xử lý, gồm outputs/demo/
+├── scripts/              # Demo và công cụ dòng lệnh
+├── tests/                # Kiểm thử
+├── alpr_pipeline.svg     # Sơ đồ kiến trúc pipeline ALPR
+├── .gitignore            # Các file/thư mục loại khỏi Git
+├── LICENSE               # Giấy phép sử dụng project
+├── requirements.txt      # Danh sách package Python
+└── README.md             # Tài liệu project
 ```
 
-Trọng số model được tham chiếu từ cấu hình trong `configs/default.yaml` (mặc định là `models/best.pt` và `models/yolo11s.pt`) và cần có tại các đường dẫn tương ứng khi chạy. Không đưa các file trọng số/dữ liệu lớn vào cây thư mục rút gọn ở trên.
+Các thư mục môi trường ảo, trọng số model, dữ liệu phụ và notebook fine-tune không hiển thị trong cây thư mục rút gọn. Trọng số model được tham chiếu trong `configs/default.yaml` (mặc định `models/best.pt` và `models/yolo11s.pt`) và cần có tại các đường dẫn tương ứng khi chạy.
 
 ## Requirements
 
@@ -119,15 +119,11 @@ Sau khi server khởi động, mở `http://127.0.0.1:8000`. Tài liệu API Fas
 
 ## Kết quả fine-tune YOLOv11
 
-Kết quả validation được cung cấp cho model fine-tune:
+Kết quả đánh giá trên tập validation sau khi fine-tune:
 
-```text
-Class     Images  Instances      Box(P          R      mAP50  mAP50-95)
-all          73         94      0.983      0.926       0.97      0.736
-```
-
-Các chỉ số của lớp `all`: Precision 0.983, Recall 0.926, mAP@0.5 0.970 và mAP@0.5:0.95 0.736.
-
+| Class | Images | Instances | Precision (P) | Recall (R) | mAP@0.5 | mAP@0.5:0.95 |
+|:-----:|:------:|:--------:|:-------------:|:----------:|:---------:|:--------------:|
+| All   | 73     | 94       | 0.983         | 0.926      | 0.970     | 0.736          |
 ## Kết quả demo
 
 | Ảnh đầu vào | Kết quả nhận diện |
