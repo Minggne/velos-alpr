@@ -130,6 +130,8 @@ Kết quả đánh giá trên tập validation sau khi fine-tune:
 |---|---|
 | ![Ảnh input 119.jpg](data/test/119.jpg) | ![Ảnh output 119_out.jpg](outputs/demo/119_out.jpg) |
 
+Đầu vào là video, truy cập link: https://drive.google.com/file/d/1ijC4HblRdBfkGA7W7-r8TuzzjwB1xPb1/view?usp=sharing
+
 
 ## License
 
