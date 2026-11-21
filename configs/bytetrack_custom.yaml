@@ -1,0 +1,7 @@
+tracker_type: bytetrack
+track_high_thresh: 0.4    # ngưỡng để tracker nhận detection là "chắc chắn"
+track_low_thresh: 0.1     # detection điểm thấp dùng để giữ track cũ
+new_track_thresh: 0.5     # chỉ tạo ID mới khi detection đủ tin cậy
+track_buffer: 60          # giữ track "mất tích" lâu hơn (đơn vị: frame)
+match_thresh: 0.8
+fuse_score: True

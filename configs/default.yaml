@@ -1,0 +1,27 @@
+detector:                      
+  weights: models/best.pt
+  imgsz: 640
+  conf: 0.4
+  device: 0
+  max_upscale: 2.0
+
+vehicle_detector:              
+  weights: models/yolo11s.pt
+  classes: [2, 3, 5, 7]        
+  conf: 0.3
+  imgsz: 640
+  tracker: bytetrack.yaml
+  device: 0
+
+ocr:
+  model: cct-xs-v2-global-model
+  device: cpu              # cpu | cuda | auto
+  vn_fix: true                
+
+preprocess:
+  pad_ratio: 0.05              
+
+pipeline:
+  min_plate_width: 15          # biển nhỏ hơn thì bỏ qua OCR
+  max_ocr_per_track: 10        # đủ số lần đọc thì ngừng OCR xe đó
+  min_track_hits: 5

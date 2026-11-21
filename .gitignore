@@ -1,0 +1,8 @@
+/.venv/
+/data/OCR/
+/data/app/
+/data/archive.zip
+/data/LP_detection.zip
+/models/
+/fine-tune-model/
+/requirements.lock.txt
