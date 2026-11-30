@@ -1,6 +1,6 @@
 # Velos — Vehicle Tracking & ALPR
 
-Hệ thống theo dõi phương tiện và nhận diện biển số từ ảnh, video và camera trực tiếp.
+A vehicle tracking and automatic license plate recognition system for images, videos, and live camera streams.
 
 ![YOLO](https://img.shields.io/badge/YOLO-Ultralytics-111F68?logo=yolo&logoColor=white)
 ![ByteTrack](https://img.shields.io/badge/Tracking-ByteTrack-2E8B57)
@@ -11,73 +11,73 @@ Hệ thống theo dõi phương tiện và nhận diện biển số từ ảnh,
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
 
-## Tổng quan
+## Overview
 
-Velos là ứng dụng ALPR (Automatic License Plate Recognition) kết hợp theo dõi phương tiện. YOLO phát hiện phương tiện và biển số; ByteTrack duy trì ID của phương tiện giữa các frame; OCR đọc ký tự biển số. Kết quả được tổng hợp theo từng track, hiển thị trên giao diện và lưu trong SQLite cùng ảnh/video trên đĩa.
+Velos is an Automatic License Plate Recognition (ALPR) application integrated with vehicle tracking. A YOLO-based detector localizes vehicles and license plates; ByteTrack maintains consistent vehicle identities across frames; and an OCR module recognizes the plate characters. Results are aggregated per track, presented through a web interface, and persisted in SQLite together with the associated images and videos stored on disk.
 
-## Tính năng chính
+## Key Features
 
-- Phân tích ảnh đơn và hiển thị vị trí xe, biển số cùng kết quả OCR.
-- Xử lý video theo job nền, theo dõi tiến độ và phát video đã chú thích.
-- Nhận luồng camera/webcam trực tiếp, hiển thị qua MJPEG.
-- Theo dõi xe qua nhiều frame bằng ByteTrack và gộp kết quả OCR theo track.
-- Chuẩn hóa, kiểm tra định dạng biển số Việt Nam và đánh dấu ký tự có độ tin cậy thấp.
-- Ghi nhận phương tiện, lọc/tìm kiếm kết quả, xuất CSV và xem thống kê.
+- Single-image analysis with visualization of vehicle locations, license plates, and OCR results.
+- Background-job video processing with progress monitoring and playback of annotated videos.
+- Live camera/webcam stream ingestion with MJPEG-based display.
+- Multi-frame vehicle tracking using ByteTrack, with OCR results aggregated per track.
+- Normalization and format validation of Vietnamese license plates, with low-confidence characters flagged.
+- Vehicle record logging, result filtering and searching, CSV export, and statistical summaries.
 
-![Kiến trúc ALPR Pipeline](/alpr_pipeline.svg)
+![ALPR Pipeline Architecture](/alpr_pipeline.svg)
 
-## Kiến trúc ứng dụng
+## Application Architecture
 
 ```text
-Người dùng
-    → Giao diện web (HTML, CSS, JavaScript)
-    → Backend FastAPI
-    → ALPR Pipeline (YOLO, ByteTrack, OCR)
-    → Hiển thị kết quả và ghi nhận vào SQLite / media
+User
+    → Web interface (HTML, CSS, JavaScript)
+    → FastAPI backend
+    → ALPR pipeline (YOLO, ByteTrack, OCR)
+    → Result visualization and persistence to SQLite / media storage
 ```
 
-## Công nghệ
+## Technology Stack
 
-| Phần | Công nghệ | Vai trò |
+| Component | Technology | Role |
 |---|---|---|
-| Frontend | HTML, CSS, JavaScript thuần | Giao diện dashboard, tải dữ liệu và hiển thị kết quả |
-| Backend | Python, FastAPI, Uvicorn | REST API, điều phối xử lý và phục vụ giao diện/media |
-| Phát hiện đối tượng | Ultralytics YOLO | Phát hiện phương tiện và biển số |
-| Theo dõi đối tượng | ByteTrack, tích hợp qua Ultralytics | Duy trì track ID phương tiện giữa các frame |
-| OCR | fast-plate-ocr | Đọc ký tự trên ảnh crop biển số |
-| Databse | SQLite | Lưu records/jobs và file ảnh/video |
-| Truyền hình ảnh live | MJPEG qua HTTP | Gửi frame camera đến trình duyệt |
+| Frontend | Plain HTML, CSS, JavaScript | Dashboard interface, data loading, and result presentation |
+| Backend | Python, FastAPI, Uvicorn | REST API, processing orchestration, and serving of the interface and media |
+| Object detection | Ultralytics YOLO | Detection of vehicles and license plates |
+| Object tracking | ByteTrack (via Ultralytics) | Maintaining vehicle track IDs across frames |
+| OCR | fast-plate-ocr | Character recognition on cropped plate images |
+| Database | SQLite | Storage of records and jobs, with image/video files kept on disk |
+| Live video streaming | MJPEG over HTTP | Delivery of camera frames to the browser |
 
-## Cấu trúc thư mục
+## Directory Structure
 
 ```text
 alpr/
-├── alpr/                 # Lõi nhận diện: detector, pipeline, OCR, tracking, hậu xử lý
-├── app/                  # Backend FastAPI, quản lý job/live, database và frontend
-├── configs/              # Cấu hình model, pipeline và ByteTrack
-├── data/                 # Dữ liệu đầu vào, gồm data/test/
-├── outputs/              # Kết quả xử lý, gồm outputs/demo/
-├── scripts/              # Demo và công cụ dòng lệnh
-├── tests/                # Kiểm thử
-├── alpr_pipeline.svg     # Sơ đồ kiến trúc pipeline ALPR
-├── .gitignore            # Các file/thư mục loại khỏi Git
-├── LICENSE               # Giấy phép sử dụng project
-├── requirements.txt      # Danh sách package Python
-└── README.md             # Tài liệu project
+├── alpr/                 # Core recognition modules: detector, pipeline, OCR, tracking, post-processing
+├── app/                  # FastAPI backend, job/live-stream management, database, and frontend
+├── configs/              # Model, pipeline, and ByteTrack configurations
+├── data/                 # Input data, including data/test/
+├── outputs/              # Processing results, including outputs/demo/
+├── scripts/              # Demo scripts and command-line utilities
+├── tests/                # Tests
+├── alpr_pipeline.svg     # ALPR pipeline architecture diagram
+├── .gitignore            # Files and directories excluded from version control
+├── LICENSE               # Project license
+├── requirements.txt      # Python package dependencies
+└── README.md             # Project documentation
 ```
 
-Các thư mục môi trường ảo, trọng số model, dữ liệu phụ và notebook fine-tune không hiển thị trong cây thư mục rút gọn. Trọng số model được tham chiếu trong `configs/default.yaml` (mặc định `models/best.pt` và `models/yolo11s.pt`) và cần có tại các đường dẫn tương ứng khi chạy.
+Virtual environment directories, model weights, auxiliary data, and fine-tuning notebooks are omitted from the abridged directory tree. Model weights are referenced in `configs/default.yaml` (by default `models/best.pt` and `models/yolo11s.pt`) and must be present at the corresponding paths at runtime.
 
 ## Requirements
 
-- Python 3.10 trở lên (project hiện được phát triển với môi trường Python 3.10).
-- Các package trong `requirements.txt`.
-- Trọng số detector đúng với đường dẫn cấu hình.
-- GPU CUDA là tùy chọn; cấu hình mặc định đặt detector trên thiết bị `0`, OCR chạy CPU. Có thể chỉnh thiết bị trong `configs/default.yaml` theo môi trường.
+- Python 3.10 or later (the project is currently developed with Python 3.10).
+- The packages listed in `requirements.txt`.
+- Detector weights located at the paths specified in the configuration.
+- A CUDA-enabled GPU is optional. By default, the detector is assigned to device `0` while the OCR module runs on the CPU. The device settings can be adjusted in `configs/default.yaml` to suit the deployment environment.
 
-Các package chính: `ultralytics`, `fast-plate-ocr[onnx]`, `opencv-python`, `numpy`, `pyyaml`, `fastapi`, `uvicorn`, `python-multipart`, `imageio-ffmpeg`.
+Main packages: `ultralytics`, `fast-plate-ocr[onnx]`, `opencv-python`, `numpy`, `pyyaml`, `fastapi`, `uvicorn`, `python-multipart`, `imageio-ffmpeg`.
 
-## Cài đặt môi trường
+## Environment Setup
 
 ### Windows PowerShell
 
@@ -88,7 +88,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Nếu PowerShell chặn kích hoạt môi trường ảo, có thể gọi Python trong `.venv` trực tiếp hoặc điều chỉnh chính sách thực thi theo cấu hình máy.
+If PowerShell blocks activation of the virtual environment, invoke the Python interpreter inside `.venv` directly, or adjust the execution policy according to your system configuration.
 
 ### macOS / Linux
 
@@ -99,39 +99,39 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Chạy ứng dụng
+## Usage
 
-### Demo ảnh
+### Image Demo
 
 ```bash
 python -m scripts.demo --source "data\test\test.png" --show
 ```
 
-Đảm bảo ảnh mẫu tồn tại tại đường dẫn này trước khi chạy. Thư mục `data/test/` hiện không có sẵn file `test.png`. Trên macOS/Linux, dùng đường dẫn tương ứng, ví dụ `data/test/test.png`.
+Ensure that the sample image exists at this path before running the command. The `data/test/` directory does not currently contain a `test.png` file. On macOS/Linux, use the corresponding path, for example `data/test/test.png`.
 
-### Chạy ứng dụng web local
+### Running the Web Application Locally
 
 ```bash
 python -m app
 ```
 
-Sau khi server khởi động, mở `http://127.0.0.1:8000`. Tài liệu API FastAPI có tại `http://127.0.0.1:8000/docs`.
+Once the server has started, open `http://127.0.0.1:8000`. The FastAPI API documentation is available at `http://127.0.0.1:8000/docs`.
 
-## Kết quả fine-tune YOLOv11
+## YOLOv11 Fine-Tuning Results
 
-Kết quả đánh giá trên tập validation sau khi fine-tune:
+Evaluation results on the validation set after fine-tuning:
 
 | Class | Images | Instances | Precision (P) | Recall (R) | mAP@0.5 | mAP@0.5:0.95 |
-|:-----:|:------:|:--------:|:-------------:|:----------:|:---------:|:--------------:|
-| All   | 73     | 94       | 0.983         | 0.926      | 0.970     | 0.736          |
-## Kết quả demo
+|:-----:|:------:|:---------:|:-------------:|:----------:|:-------:|:------------:|
+| All   | 73     | 94        | 0.983         | 0.926      | 0.970   | 0.736        |
 
-| Ảnh đầu vào | Kết quả nhận diện |
+## Demo Results
+
+| Input image | Recognition output |
 |---|---|
-| ![Ảnh input 119.jpg](data/test/119.jpg) | ![Ảnh output 119_out.jpg](outputs/demo/119_out.jpg) |
+| ![Input image 119.jpg](data/test/119.jpg) | ![Output image 119_out.jpg](outputs/demo/119_out.jpg) |
 
-Đầu vào là video, truy cập link: https://drive.google.com/file/d/1ijC4HblRdBfkGA7W7-r8TuzzjwB1xPb1/view?usp=sharing
-
+For video input, see the demonstration at: https://drive.google.com/file/d/1ijC4HblRdBfkGA7W7-r8TuzzjwB1xPb1/view?usp=sharing
 
 ## License
 
